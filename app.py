@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, url_for, Flask
+from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
