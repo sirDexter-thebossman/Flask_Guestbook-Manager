@@ -5,8 +5,8 @@ app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///contacts.db"
 app.config["SECRET_KEY"] = "change-this-later"   # needed for flash()
 db = SQLAlchemy(app)
-app = Blueprint('app', __name__)
-app.register_blueprint(app)
+contacts = Blueprint('contacts', __name__)
+app.register_blueprint(contacts)
 
 class Contact(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -17,13 +17,13 @@ class Contact(db.Model):
     created_at = db.Column(db.DateTime, server_default=db.func.now())
 # creates contacts.db on first run
 with app.app_context():
-    db.create_all
+    db.create_all()
 
-@app.route("/")
+@contacts.route("/")
 def home():
     return render_template("form.html")
 
-@app.route("/add", methods=["GET", "POST"])
+@contacts.route("/add", methods=["GET", "POST"])
 def add():
     if request.method == "POST":
         name = request.form["name"].strip()
@@ -37,7 +37,7 @@ def add():
         return redirect(url_for("index"))
     return render_template("form.html", contact=None)
 
-@app.route("/edit/<int:id>", methods=["GET", "POST"])
+@contacts.route("/edit/<int:id>", methods=["GET", "POST"])
 def edit(id):
     contact = Contact.query.get_or_404(id)
     if request.method == "POST":
@@ -50,7 +50,7 @@ def edit(id):
         return redirect(url_for("index"))
     return render_template("form.html", contact=contact)
 
-@app.route("/delete/<int:id>", methods=["POST"])
+@contacts.route("/delete/<int:id>", methods=["POST"])
 def delete(id):
     contact = Contact.query.get_or_404(id)
     db.session.delete(contact)
@@ -58,6 +58,6 @@ def delete(id):
     flash("Contact deleted.")
     return redirect(url_for("index"))
 
-@app.route("/submit", methods=['GET', 'POST'])
+@contacts.route("/submit", methods=['GET', 'POST'])
 def submit():
     return render_template(url_for('app.home'))
