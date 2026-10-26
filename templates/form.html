@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Contact Manager.Sign Up</title>
+    </head>
+    <body>
+        <div class="container">
+            <label for="Sign Up">
+            <form action="{{url_for('app.submit')}} " method="POST">
+                <input type="text" name="username" placeholder="Input your Name" required><br><br>
+                <input type="email" name="email" placeholder="Input your Email" required><br><br>
+                <input type="password" name="password" placeholder="Create a password" required><br><br>
+                <input type="text" name="contact" placeholder="Input your Phone number" required><br><br>
+                <input type="text" name="Bio" placeholder="Input a short Bio"><br><br>
+                <button type="submit">Sign Up</button>
+            </form>
+            </label>
+        </div>
+    </body>
+</html>
