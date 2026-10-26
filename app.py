@@ -1,20 +1,14 @@
 from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
 from flask_sqlalchemy import SQLAlchemy
+from models import db, User, Contact 
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///contacts.db"
 app.config["SECRET_KEY"] = "change-this-later"   # needed for flash()
-db = SQLAlchemy(app)
 contacts = Blueprint('contacts', __name__)
 app.register_blueprint(contacts)
+db.init_app(app)
 
-class Contact(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120))
-    phone = db.Column(db.String(30))
-    tags = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, server_default=db.func.now())
 # creates contacts.db on first run
 with app.app_context():
     db.create_all()
