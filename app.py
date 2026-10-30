@@ -1,5 +1,9 @@
 from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, current_user, login_user
+from flask_wtf.csrf import CSRFProtect
+from sqlalchemy.exc import IntegrityError
+from forms import SignUpForm
 from models import db, User, Contact 
 
 app = Flask(__name__)
@@ -15,7 +19,29 @@ with app.app_context():
 
 @contacts.route("/")
 def home():
-    return render_template("form.html")
+    if current_user.is_authenticated:
+        return redirect(url_for(".contacts"))
+    return redirect(url_for("contacts.signup"))
+
+@contacts.route("/signup", methods=['GET', 'POST'])
+def signup():
+    if current_user.is_authenticated:
+        return redirect(url_for("contacts.contacts"))
+    form = SignUpForm()
+    if form.validate_on_submit():
+        user = User(name=(form.name.data or "").strip(), email=form.email.data)
+        user.set_password(form.password.data)
+        db.session.add(user)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("That email is already registered.", "danger")
+            return render_template("signup.html", form=form)
+        login_user(user)
+        flash(f"Welcome, {user.name}! Your account has been created.", "success")
+        return redirect(url_for("contacts.contacts"))
+    return render_template("signup.html", form=form)
 
 @contacts.route("/add", methods=["GET", "POST"])
 def add():
@@ -52,6 +78,3 @@ def delete(id):
     flash("Contact deleted.")
     return redirect(url_for("index"))
 
-@contacts.route("/submit", methods=['GET', 'POST'])
-def submit():
-    return render_template(url_for('app.home'))
