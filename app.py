@@ -1,6 +1,6 @@
 from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, current_user, login_user
+from flask_login import LoginManager, current_user, login_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.exc import IntegrityError
 from forms import SignUpForm
@@ -9,21 +9,21 @@ from models import db, User, Contact
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///contacts.db"
 app.config["SECRET_KEY"] = "change-this-later"   # needed for flash()
-contacts = Blueprint('contacts', __name__)
-app.register_blueprint(contacts)
+page = Blueprint('page', __name__)
+app.register_blueprint(page)
 db.init_app(app)
 
 # creates contacts.db on first run
 with app.app_context():
     db.create_all()
 
-@contacts.route("/")
+@page.route("/")
 def home():
     if current_user.is_authenticated:
         return redirect(url_for(".contacts"))
     return redirect(url_for("contacts.signup"))
 
-@contacts.route("/signup", methods=['GET', 'POST'])
+@page.route("/signup", methods=['GET', 'POST'])
 def signup():
     if current_user.is_authenticated:
         return redirect(url_for("contacts.contacts"))
@@ -43,7 +43,16 @@ def signup():
         return redirect(url_for("contacts.contacts"))
     return render_template("signup.html", form=form)
 
-@contacts.route("/add", methods=["GET", "POST"])
+@page.route("/contacts")
+@login_required
+def contacts():
+    all_contacts = (Contact.query
+                    .filter_by(user_id=current_user.id)
+                    .order_by(Contact.name)
+                    .all())
+    return render_template("contacts.html", contacts=all_contacts)
+
+@page.route("/add", methods=["GET", "POST"])
 def add():
     if request.method == "POST":
         name = request.form["name"].strip()
@@ -57,7 +66,7 @@ def add():
         return redirect(url_for("index"))
     return render_template("form.html", contact=None)
 
-@contacts.route("/edit/<int:id>", methods=["GET", "POST"])
+@page.route("/edit/<int:id>", methods=["GET", "POST"])
 def edit(id):
     contact = Contact.query.get_or_404(id)
     if request.method == "POST":
@@ -70,11 +79,11 @@ def edit(id):
         return redirect(url_for("index"))
     return render_template("form.html", contact=contact)
 
-@contacts.route("/delete/<int:id>", methods=["POST"])
+@page.route("/delete/<int:id>", methods=["POST"])
 def delete(id):
     contact = Contact.query.get_or_404(id)
     db.session.delete(contact)
     db.session.commit()
     flash("Contact deleted.")
-    return redirect(url_for("index"))
+    return redirect(url_for("home"))
 
