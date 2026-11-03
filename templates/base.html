@@ -8,12 +8,12 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('index') }}">Contact Manager</a>
+    <a class="brand" href="{{ url_for('page.home') }}">Contact Manager</a>
     <nav>
       {% if current_user.is_authenticated %}
-        <a href="{{ url_for('contacts') }}">Contacts</a>
+        <a href="{{ url_for('page.contacts') }}">Contacts</a>
       {% else %}
-        <a href="{{ url_for('signup') }}">Sign up</a>
+        <a href="{{ url_for('page.signup') }}">Sign up</a>
       {% endif %}
       {# Log in and Log out links are added in step 11 #}
     </nav>
