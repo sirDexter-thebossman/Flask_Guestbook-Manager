@@ -1,12 +1,13 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
     <head>
-        <title>Contact Manager.Sign Up</title>
+        {% block title %}Sign Up | Contact Manager {% endblock %}
     </head>
     <body>
+        {% block content %}
         <div class="container">
             <label for="Sign Up">
-            <form action="{{url_for('app.submit')}} " method="POST">
+            <h1>Create your account</h1>
+            <form action="{{url_for('page.home')}} " method="POST" novalidate>
                 <input type="text" name="username" placeholder="Input your Name" required><br><br>
                 <input type="email" name="email" placeholder="Input your Email" required><br><br>
                 <input type="password" name="password" placeholder="Create a password" required><br><br>
@@ -14,7 +15,9 @@
                 <input type="text" name="Bio" placeholder="Input a short Bio"><br><br>
                 <button type="submit">Sign Up</button>
             </form>
+            {# "Already have an account? Log in" link goes here (step 11) #}
             </label>
         </div>
+        {% endblock %}
     </body>
 </html>
