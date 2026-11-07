@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}Log in | Contact Manager{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create your account</h1>
+  <form action="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.email, autocomplete="email")}}
+    {{ render_field(form.password, autocomplete="current-password")}}
+    <p>{{ form.remember() }} {{ form.remeber.label }}</p>
+    {{ form.submit(class_="btn")}}
+  </form>
+  <p class="muted">New here? <a href="{{ url_for('page.signup') }}">Create an account</a></p>
+</section>
+{% endblock %}
