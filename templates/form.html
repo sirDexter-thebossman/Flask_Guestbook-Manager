@@ -1,23 +1,17 @@
 {% extends "base.html" %}
-    <head>
-        {% block title %}Sign Up | Contact Manager {% endblock %}
-    </head>
-    <body>
-        {% block content %}
-        <div class="container">
-            <label for="Sign Up">
-            <h1>Create your account</h1>
-            <form action="{{url_for('page.home')}} " method="POST" novalidate>
-                <input type="text" name="username" placeholder="Input your Name" required><br><br>
-                <input type="email" name="email" placeholder="Input your Email" required><br><br>
-                <input type="password" name="password" placeholder="Create a password" required><br><br>
-                <input type="text" name="contact" placeholder="Input your Phone number" required><br><br>
-                <input type="text" name="Bio" placeholder="Input a short Bio"><br><br>
-                <button type="submit">Sign Up</button>
-            </form>
-            {# "Already have an account? Log in" link goes here (step 11) #}
-            </label>
-        </div>
-        {% endblock %}
-    </body>
-</html>
+{% from "_macros.html" import render_field %}
+{% block title %}Sign up | Contact Manager{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create your account</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name, autocomplete="name") }}
+    {{ render_field(form.email, autocomplete="email") }}
+    {{ render_field(form.password, autocomplete="new-password") }}
+    {{ render_field(form.confirm_password, autocomplete="new-password") }}
+    {{ form.submit(class_="btn") }}
+  </form>
+  {# "Already have an account? Log in" link goes here (step 11) #}
+</section>
+{% endblock %}
