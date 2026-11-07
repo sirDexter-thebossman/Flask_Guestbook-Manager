@@ -1,17 +1,25 @@
 from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, current_user, login_user, login_required
+from flask_login import LoginManager, current_user, login_user, login_required, logout_user
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.exc import IntegrityError
-from forms import SignUpForm
+from forms import SignUpForm, LoginForm
 from models import db, User, Contact 
+import os
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///contacts.db"
 app.config["SECRET_KEY"] = "change-this-later"   # needed for flash()
-page = Blueprint('page', __name__)
-app.register_blueprint(page)
 db.init_app(app)
+csrf = CSRFProtect(app)
+login_manager = LoginManager(app)
+login_manager.login_view = "page.login" # type: ignore
+login_manager.login_message_category = "info"
+page = Blueprint('page', __name__)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return db.session.get(User, int(user_id))
 
 # creates contacts.db on first run
 with app.app_context():
@@ -20,13 +28,13 @@ with app.app_context():
 @page.route("/")
 def home():
     if current_user.is_authenticated:
-        return redirect(url_for(".contacts"))
-    return redirect(url_for("contacts.signup"))
+        return redirect(url_for("page.contacts"))
+    return redirect(url_for("page.signup"))
 
 @page.route("/signup", methods=['GET', 'POST'])
 def signup():
     if current_user.is_authenticated:
-        return redirect(url_for("contacts.contacts"))
+        return redirect(url_for("page.contacts"))
     form = SignUpForm()
     if form.validate_on_submit():
         user = User(name=(form.name.data or "").strip(), email=form.email.data)
@@ -37,11 +45,11 @@ def signup():
         except IntegrityError:
             db.session.rollback()
             flash("That email is already registered.", "danger")
-            return render_template("signup.html", form=form)
+            return render_template("form.html", form=form)
         login_user(user)
         flash(f"Welcome, {user.name}! Your account has been created.", "success")
-        return redirect(url_for("contacts.contacts"))
-    return render_template("signup.html", form=form)
+        return redirect(url_for("page.contacts"))
+    return render_template("form.html", form=form)
 
 @page.route("/contacts")
 @login_required
@@ -63,7 +71,7 @@ def add():
         db.session.add(contact)
         db.session.commit()
         flash("Contact added.")
-        return redirect(url_for("index"))
+        return redirect(url_for("page.home"))
     return render_template("form.html", contact=None)
 
 @page.route("/edit/<int:id>", methods=["GET", "POST"])
@@ -76,7 +84,7 @@ def edit(id):
         contact.message = request.form["message"].strip()
         db.session.commit()
         flash("Contact updated.")
-        return redirect(url_for("index"))
+        return redirect(url_for("page.home"))
     return render_template("form.html", contact=contact)
 
 @page.route("/delete/<int:id>", methods=["POST"])
@@ -85,5 +93,6 @@ def delete(id):
     db.session.delete(contact)
     db.session.commit()
     flash("Contact deleted.")
-    return redirect(url_for("home"))
+    return redirect(url_for("page.home"))
 
+app.register_blueprint(page) #Import after db and login_manager
