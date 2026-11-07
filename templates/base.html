@@ -11,11 +11,16 @@
     <a class="brand" href="{{ url_for('page.home') }}">Contact Manager</a>
     <nav>
       {% if current_user.is_authenticated %}
+        <span class="who">{{ current_user.name }}</span>
         <a href="{{ url_for('page.contacts') }}">Contacts</a>
+        <form method="post" action="{{ url_for('page.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">Log out</button>
+        </form>
       {% else %}
+        <a href="{{ url_for('page.login') }}">Log in</a>
         <a href="{{ url_for('page.signup') }}">Sign up</a>
       {% endif %}
-      {# Log in and Log out links are added in step 11 #}
     </nav>
   </header>
   <main class="container">
