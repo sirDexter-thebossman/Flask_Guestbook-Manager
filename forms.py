@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, StringField, SubmitField
+from wtforms import PasswordField, StringField, SubmitField, BooleanField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
 from models import User
 
@@ -20,3 +20,9 @@ message="Passwords must match.")])
     def validate_email(self, field):
         if User.query.filter_by(email=field.data).first():
             raise ValidationError("That email is already registered. Try logging in.")
+
+class LoginForm(FlaskForm):
+    email = StringField("Email", validators=[DataRequired(), Email()], filters=[normalize_email])
+    password = PasswordField("Password", validators=[DataRequired()])
+    remember = BooleanField("Keep me logged in")
+    submit = SubmitField("Log in")
