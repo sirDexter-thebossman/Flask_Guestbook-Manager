@@ -1,6 +1,6 @@
 from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, current_user, login_user, login_required, logout_user
+from flask_login import ( LoginManager, current_user, login_user, login_required, logout_user )
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.exc import IntegrityError
 from forms import SignUpForm, LoginForm
@@ -50,6 +50,37 @@ def signup():
         flash(f"Welcome, {user.name}! Your account has been created.", "success")
         return redirect(url_for("page.contacts"))
     return render_template("form.html", form=form)
+
+def is_safe_redirect(target):
+    return (
+        bool(target)
+        and target.startswith("/")
+        and not target.startswith("//")
+        and "\\" not in target
+    )
+
+@page.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("page.contacts"))
+    form = LoginForm()
+    if form.validate_on_submit():
+        user = User.query.filter_by(email=form.email.data).first()
+        if user and user.check_password(form.password.data):
+            login_user(user, remember=form.remember.data)
+            next_page = request.args.get("next")
+            if is_safe_redirect(next_page):
+                return redirect(next_page or url_for("page.contacts"))
+            return redirect(url_for("page.contacts"))
+        flash("Invalid email or password.", "danger")
+    return render_template("login.html", form=form)
+
+@page.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    logout_user()
+    flash("You have been logged out.", "info")
+    return redirect(url_for("page.login"))
 
 @page.route("/contacts")
 @login_required
