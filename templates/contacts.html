@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %} Contacts | Contact Manager {% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Your contacts</h1>
+  {# "Add contact" button goes here (step 12) #}
+</div>
+{# Search form goes here (step 15) #}
+{% if contacts %}
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Tags</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for contact in contacts %}
+    <tr>
+      <td>{{ contact.name }}</td>
+      <td>{{ contact.email or "" }}</td>
+      <td>{{ contact.phone or "" }}</td>
+      <td>{{ contact.tags or "" }}</td>
+      <td class="actions">
+        {# Edit and Delete controls go here (steps 13 and 14) #}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">You have no contacts yet.</p>
+{% endif %}
+{% endblock %}
