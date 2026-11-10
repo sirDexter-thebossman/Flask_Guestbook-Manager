@@ -3,7 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import ( LoginManager, current_user, login_user, login_required, logout_user )
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.exc import IntegrityError
-from forms import SignUpForm, LoginForm
+from forms import ContactForm, SignUpForm, LoginForm
 from models import db, User, Contact 
 import os
 
@@ -91,19 +91,23 @@ def contacts():
                     .all())
     return render_template("contacts.html", contacts=all_contacts)
 
-@page.route("/add", methods=["GET", "POST"])
+@page.route("/contacts/new", methods=["GET", "POST"])
+@login_required
 def add():
-    if request.method == "POST":
-        name = request.form["name"].strip()
-        if not name:
-            flash("Name is required.")
-            return render_template("form.html", contact=None)
-        contact = Contact()
+    form = ContactForm()
+    if form.validate_on_submit():
+        contact = Contact(
+            user_id=current_user.id, # type: ignore
+            name=form.name.data.strip(), # type: ignore
+            email=form.email.data.strip() or None, # type: ignore
+            phone=form.phone.data.strip() or None, # type: ignore
+            tags=form.tags.data.strip() or None, # type: ignore
+        )
         db.session.add(contact)
         db.session.commit()
-        flash("Contact added.")
-        return redirect(url_for("page.home"))
-    return render_template("form.html", contact=None)
+        flash(f"{contact.name} was added.", "success")
+        return redirect(url_for("page.contacts"))
+    return render_template("contact_form.html", form=form, heading="Add a contact")
 
 @page.route("/edit/<int:id>", methods=["GET", "POST"])
 def edit(id):
