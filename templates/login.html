@@ -4,11 +4,11 @@
 {% block content %}
 <section class="card narrow">
   <h1>Create your account</h1>
-  <form action="post" novalidate>
+  <form action="{{url_for('page.login')}}" method="post" novalidate>
     {{ form.hidden_tag() }}
     {{ render_field(form.email, autocomplete="email")}}
     {{ render_field(form.password, autocomplete="current-password")}}
-    <p>{{ form.remember() }} {{ form.remeber.label }}</p>
+    <p>{{ form.remember() }} {{ form.remember.label }}</p>
     {{ form.submit(class_="btn")}}
   </form>
   <p class="muted">New here? <a href="{{ url_for('page.signup') }}">Create an account</a></p>
