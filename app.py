@@ -1,4 +1,4 @@
-from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash 
+from flask import Flask, render_template, Blueprint, url_for, request, redirect, flash, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import ( LoginManager, current_user, login_user, login_required, logout_user )
 from flask_wtf.csrf import CSRFProtect
@@ -59,6 +59,12 @@ def is_safe_redirect(target):
         and "\\" not in target
     )
 
+def get_owned_contact(contact_id):
+    contact = db.get_or_404(Contact, contact_id)
+    if contact.user_id != current_user.id:
+        abort(404)
+    return contact
+
 @page.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -109,18 +115,20 @@ def add():
         return redirect(url_for("page.contacts"))
     return render_template("contact_form.html", form=form, heading="Add a contact")
 
-@page.route("/edit/<int:id>", methods=["GET", "POST"])
-def edit(id):
-    contact = Contact.query.get_or_404(id)
-    if request.method == "POST":
-        contact.name = request.form["name"].strip()
-        contact.email = request.form["email"].strip()
-        contact.phone = request.form["phone"].strip()
-        contact.message = request.form["message"].strip()
+@page.route("/contacts/<int:contact_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(contact_id):
+    contact = get_owned_contact(contact_id)
+    form = ContactForm(obj=contact)
+    if form.validate_on_submit():
+        contact.name = form.name.data.strip() # type: ignore
+        contact.email = form.email.data.strip() or None # type: ignore
+        contact.phone = form.phone.data.strip() or None # type: ignore
+        contact.tags = form.tags.data.strip() or None # type: ignore
         db.session.commit()
-        flash("Contact updated.")
-        return redirect(url_for("page.home"))
-    return render_template("form.html", contact=contact)
+        flash(f"Contact successfully updated to {contact.name}.")
+        return redirect(url_for("page.contacts"))
+    return render_template("contact_form.html", form=form, heading="Edit contact")
 
 @page.route("/delete/<int:id>", methods=["POST"])
 def delete(id):
