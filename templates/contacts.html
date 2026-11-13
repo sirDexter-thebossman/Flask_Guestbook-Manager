@@ -19,7 +19,7 @@
       <td>{{ contact.phone or "" }}</td>
       <td>{{ contact.tags or "" }}</td>
       <td class="actions">
-        {# Edit and Delete controls go here (steps 13 and 14) #}
+        <a class="btn btn-small" href="{{ url_for('page.edit', contact_id=contact.id) }}">Edit</a>
       </td>
     </tr>
     {% endfor %}
