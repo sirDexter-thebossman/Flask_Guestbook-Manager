@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, StringField, SubmitField, BooleanField
-from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
+from wtforms import (PasswordField, StringField, SubmitField, BooleanField, TextAreaField)
+from wtforms.validators import (DataRequired, Email, EqualTo, Length, ValidationError, Optional)
 from models import User
 
 def normalize_email(value):
@@ -26,3 +26,10 @@ class LoginForm(FlaskForm):
     password = PasswordField("Password", validators=[DataRequired()])
     remember = BooleanField("Keep me logged in")
     submit = SubmitField("Log in")
+
+class ContactForm(FlaskForm):
+    name = StringField("Name", validators=[DataRequired(), Length(max=100)])
+    email = StringField("Email", validators=[Optional(), Email(), Length(max=120)])
+    phone = StringField("Phone", validators=[Optional(), Length(max=15)])
+    tags = TextAreaField("Tags", validators=[Optional(), Length(max=500)])
+    submit = SubmitField("Add contact")
