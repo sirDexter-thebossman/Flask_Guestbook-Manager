@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head">
   <h1>Your contacts</h1>
-  {# "Add contact" button goes here (step 12) #}
+  <a class="btn" href="{{url_for('page.add')}}">Add contact</a>
 </div>
 {# Search form goes here (step 15) #}
 {% if contacts %}
