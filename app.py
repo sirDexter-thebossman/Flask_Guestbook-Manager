@@ -130,12 +130,13 @@ def edit(contact_id):
         return redirect(url_for("page.contacts"))
     return render_template("contact_form.html", form=form, heading="Edit contact")
 
-@page.route("/delete/<int:id>", methods=["POST"])
-def delete(id):
-    contact = Contact.query.get_or_404(id)
+@page.route("/contacts/<int:contact_id>/delete", methods=["POST"])
+@login_required
+def delete(contact_id):
+    contact = get_owned_contact(contact_id)
     db.session.delete(contact)
     db.session.commit()
     flash("Contact deleted.")
-    return redirect(url_for("page.home"))
+    return redirect(url_for("page.contacts"))
 
 app.register_blueprint(page) #Import after db and login_manager
