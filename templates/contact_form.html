@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+{% block title %}{{ heading }} | Contact Manager{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ heading }}</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name) }}
+    {{ render_field(form.email) }}
+    {{ render_field(form.phone) }}
+    {{ render_field(form.tags, rows=4) }}
+    {{ form.submit(class_="btn") }}
+    <a class="btn btn-ghost" href="{{ url_for('page.contacts') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}
