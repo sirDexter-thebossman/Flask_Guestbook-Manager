@@ -2,6 +2,7 @@ from flask import Flask, render_template, Blueprint, url_for, request, redirect,
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import ( LoginManager, current_user, login_user, login_required, logout_user )
 from flask_wtf.csrf import CSRFProtect
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from forms import ContactForm, SignUpForm, LoginForm
 from models import db, User, Contact 
@@ -91,11 +92,15 @@ def logout():
 @page.route("/contacts")
 @login_required
 def contacts():
-    all_contacts = (Contact.query
-                    .filter_by(user_id=current_user.id)
-                    .order_by(Contact.name)
-                    .all())
-    return render_template("contacts.html", contacts=all_contacts)
+    search = request.args.get("q", "").strip()
+    query = Contact.query.filter_by(user_id=current_user.id)
+    if search:
+        pattern = f"%{search}%"
+        query = query.filter(
+            or_(Contact.name.ilike(pattern), Contact.email.ilike(pattern))
+        )
+    all_contacts = query.order_by(Contact.name).all()
+    return render_template("contacts.html", contacts=all_contacts, search=search)
 
 @page.route("/contacts/new", methods=["GET", "POST"])
 @login_required
