@@ -6,7 +6,6 @@ A small Flask app for storing contacts (or guestbook messages) with a list page,
 - Practice CRUD (Create, Read, Update, Delete) with a real database
 - Use Jinja templates with a shared base layout
 - Finish a complete, working project you can extend
-
 ## Roadmap (extend it yourself)
 1. Reject duplicate emails
 2. Pagination with `Contact.query.paginate(...)`
